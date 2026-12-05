@@ -199,7 +199,7 @@ function updateProgress() {
   const formatted = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' left';
   progress.value = end ? Math.min(1, top / end) : 1;
   if (timeLeft.textContent !== formatted) timeLeft.textContent = formatted;
-  rewind.disabled = top === 0;
+  rewind.disabled = top === 0 || reader.classList.contains('text-hidden');
 }
 
 viewport.addEventListener('scroll', updateProgress);

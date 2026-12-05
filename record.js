@@ -2,6 +2,7 @@ const selfie = byId('selfie');
 const recordControls = byId('record-controls');
 const recordButton = byId('record');
 const recordStatus = byId('record-status');
+const cameraText = byId('toggle-camera-text');
 const recordDownloads = [byId('reader-download'), byId('editor-download')];
 
 let recordingState = 'idle';
@@ -9,6 +10,7 @@ let cameraStream;
 let cameraAttempt = 0;
 let recorder;
 let videoUrl;
+let resumeTextAfterReveal = false;
 
 const recordButtonLabels = {
   idle: 'Open camera',
@@ -24,10 +26,37 @@ function updateRecordingState(state, message = '') {
   recordButton.textContent = recordButtonLabels[state];
   recordButton.disabled = state === 'opening' || state === 'saving';
   recordButton.dataset.active = String(state === 'recording');
-  toggle.disabled = state !== 'recording';
+  toggle.disabled = state !== 'recording' || reader.classList.contains('text-hidden');
+  cameraText.disabled = state === 'countdown';
   byId('back').disabled = state === 'recording' || state === 'saving';
   recordStatus.textContent = message;
 }
+
+function setCameraTextHidden(hidden) {
+  reader.classList.toggle('text-hidden', hidden);
+  cameraText.textContent = hidden ? 'Show text' : 'Hide text';
+  toggle.disabled = hidden || recordingState !== 'recording';
+  updateProgress();
+}
+
+cameraText.addEventListener('click', () => {
+  const hidden = reader.classList.contains('text-hidden');
+  if (hidden) {
+    setCameraTextHidden(false);
+    if (resumeTextAfterReveal && recordingState === 'recording') play('playing');
+    resumeTextAfterReveal = false;
+  } else {
+    resumeTextAfterReveal = recordingState === 'recording' && mode === 'playing';
+    if (resumeTextAfterReveal) togglePlayback();
+    setCameraTextHidden(true);
+  }
+});
+
+document.querySelector('.reading-stage').addEventListener('click', () => {
+  if (reader.classList.contains('text-hidden') && reader.classList.contains('focus-mode')) {
+    setFocusMode(false);
+  }
+});
 
 function recordingKeepsAwake() {
   return recordingState === 'recording';
@@ -46,6 +75,8 @@ function closeRecordingMode() {
   releaseCamera();
   updateRecordingState('idle');
   reader.classList.remove('camera-mode');
+  resumeTextAfterReveal = false;
+  setCameraTextHidden(false);
   recordControls.hidden = true;
   toggle.disabled = false;
   byId('restart').hidden = false;
@@ -174,6 +205,8 @@ recordButton.addEventListener('click', () => {
   if (recordingState === 'idle') {
     openCamera();
   } else if (recordingState === 'ready') {
+    resumeTextAfterReveal = false;
+    setCameraTextHidden(false);
     updateRecordingState('countdown', 'Recording starts after the countdown.');
     restart(startRecording);
   } else if (recordingState === 'countdown') {
