@@ -56,7 +56,7 @@ output { color: var(--accent); font-variant-numeric: tabular-nums; white-space: 
 #toggle { min-width: 96px; }
 .live-speed { display: flex; align-items: center; gap: 10px; flex: 0 1 270px; }
 #viewport { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-#reading-text { width: min(100%, 950px); margin: auto; padding: 30px clamp(18px, 6vw, 64px) 25dvh; white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(1.7rem, 5vw, 3.7rem); line-height: 1.45; }
+#reading-text { width: min(100%, 950px); margin: auto; padding-inline: clamp(18px, 6vw, 64px); white-space: pre-wrap; overflow-wrap: anywhere; }
 #countdown { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; background: #0c0e0dd9; color: var(--accent); font-size: clamp(5rem, 24vw, 12rem); font-weight: 750; }
 @media (max-width: 720px) {
   .workspace { padding-inline: 16px; }
@@ -67,24 +67,29 @@ output { color: var(--accent); font-variant-numeric: tabular-nums; white-space: 
   textarea { min-height: 200px; }
 }
 #viewport { container-type: size; }
-#reading-text { padding-block: 34cqh 66cqh; }
+#reading-text { padding-block: 1lh max(0px, calc(100cqh - 1lh)); }
 
 .credit { margin-top: 24px; color: var(--muted); font-size: .85rem; text-align: center; }
 
 .file-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .file-actions button { font-size: .85rem; }
-.reading-stage { position: relative; min-height: 0; }
+.reading-stage {
+  position: relative;
+  min-height: 0;
+  font-size: clamp(1.7rem, 5vw, 3.7rem);
+  line-height: 1.45;
+}
 #viewport { height: 100%; }
 #reading-text { width: min(100%, var(--reading-width, 950px)); }
 #reading-text[data-width="narrow"] { --reading-width: 580px; }
 #reading-text[data-width="wide"] { --reading-width: 1250px; }
-#reading-text[data-size="small"] { font-size: clamp(1.25rem, 3.8vw, 2.8rem); }
-#reading-text[data-size="large"] { font-size: clamp(2.1rem, 6vw, 4.5rem); }
-#reading-text[data-size="extra-large"] { font-size: clamp(2.6rem, 7vw, 5.4rem); }
+.reading-stage:has(#reading-text[data-size="small"]) { font-size: clamp(1.25rem, 3.8vw, 2.8rem); }
+.reading-stage:has(#reading-text[data-size="large"]) { font-size: clamp(2.1rem, 6vw, 4.5rem); }
+.reading-stage:has(#reading-text[data-size="extra-large"]) { font-size: clamp(2.6rem, 7vw, 5.4rem); }
 #reading-text.mirrored { transform: scaleX(-1); }
 #reading-guide {
   position: absolute;
-  top: 34%;
+  top: 1lh;
   inset-inline: 8px;
   height: 4px;
   border-inline: 12px solid var(--accent);
