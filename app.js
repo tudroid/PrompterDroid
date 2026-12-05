@@ -6,6 +6,8 @@ const speed = byId('speed');
 const readerSpeed = byId('reader-speed');
 const delay = byId('delay');
 const start = byId('start');
+const openRecorder = byId('open-recorder');
+const fullscreen = byId('fullscreen');
 const clear = byId('clear');
 const saveStatus = byId('save-status');
 const viewport = byId('viewport');
@@ -35,6 +37,7 @@ let position = 0;
 let lastScrollTop = 0;
 let wakeLock;
 let wakeRequestPending = false;
+let beforeScroll;
 
 function readStorage(key) {
   try {
@@ -46,6 +49,7 @@ function readStorage(key) {
 
 function syncEditor() {
   start.disabled = !script.value.trim();
+  openRecorder.disabled = start.disabled;
   clear.disabled = !script.value;
   byId('export').disabled = !script.value;
 }
@@ -245,7 +249,10 @@ function playFrame(time) {
   if (mode === 'countdown') {
     remaining = Math.max(0, remaining - elapsed);
     countdown.textContent = Math.ceil(remaining / 1000);
-    if (remaining === 0) setMode('playing');
+    if (remaining === 0) {
+      if (!beginScrolling()) return;
+      setMode('playing');
+    }
   } else {
     if (viewport.scrollTop !== lastScrollTop) position = viewport.scrollTop;
     const end = scrollEnd();
@@ -254,7 +261,7 @@ function playFrame(time) {
     lastScrollTop = viewport.scrollTop;
     if (position >= end) {
       setMode('finished');
-      releaseWakeLock();
+      if (!recordingKeepsAwake()) releaseWakeLock();
       return;
     }
   }
@@ -269,7 +276,22 @@ function play(next) {
   keepAwake();
 }
 
-function restart() {
+function beginScrolling() {
+  const callback = beforeScroll;
+  beforeScroll = undefined;
+  return callback ? callback() : true;
+}
+
+function stopPlayback() {
+  cancelAnimationFrame(frame);
+  beforeScroll = undefined;
+  remaining = 0;
+  setMode('ready');
+  releaseWakeLock();
+}
+
+function restart(onStart) {
+  beforeScroll = onStart;
   cancelAnimationFrame(frame);
   position = 0;
   viewport.scrollTop = 0;
@@ -277,10 +299,12 @@ function restart() {
   remaining = Number(delay.value) * 1000;
   countdown.textContent = Math.ceil(remaining / 1000);
   updateProgress();
-  play(remaining ? 'countdown' : 'playing');
+  if (remaining) play('countdown');
+  else if (beginScrolling()) play('playing');
 }
 
 function togglePlayback() {
+  if (toggle.disabled) return;
   if (mode === 'finished') {
     restart();
   } else if (mode === 'paused') {
@@ -288,12 +312,12 @@ function togglePlayback() {
   } else {
     cancelAnimationFrame(frame);
     setMode('paused');
-    releaseWakeLock();
+    if (!recordingKeepsAwake()) releaseWakeLock();
   }
 }
 
 function activePlayback() {
-  return mode === 'playing' || mode === 'countdown';
+  return mode === 'playing' || mode === 'countdown' || recordingKeepsAwake();
 }
 
 async function keepAwake() {
@@ -324,18 +348,23 @@ function releaseWakeLock() {
 
 document.addEventListener('visibilitychange', keepAwake);
 
-start.addEventListener('click', () => {
+function openReader() {
   readingText.textContent = script.value.trim();
   editor.hidden = true;
   reader.hidden = false;
   viewport.focus();
+}
+
+start.addEventListener('click', () => {
+  openReader();
   restart();
 });
 
 function returnToEditor() {
-  cancelAnimationFrame(frame);
+  if (!closeRecordingMode()) return;
+  if (document.fullscreenElement === reader) document.exitFullscreen().catch(() => {});
+  stopPlayback();
   setMode('editor');
-  releaseWakeLock();
   reader.hidden = true;
   setFocusMode(false);
   editor.hidden = false;
@@ -343,7 +372,7 @@ function returnToEditor() {
 }
 
 byId('back').addEventListener('click', returnToEditor);
-byId('restart').addEventListener('click', restart);
+byId('restart').addEventListener('click', () => restart());
 toggle.addEventListener('click', togglePlayback);
 document.addEventListener('keydown', (event) => {
   if (reader.hidden) return;
@@ -364,4 +393,20 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     if (!event.repeat) togglePlayback();
   }
+});
+
+fullscreen.hidden = !document.fullscreenEnabled || !reader.requestFullscreen;
+fullscreen.addEventListener('click', async () => {
+  const status = byId('fullscreen-status');
+  status.hidden = true;
+  try {
+    if (document.fullscreenElement === reader) await document.exitFullscreen();
+    else await reader.requestFullscreen();
+  } catch {
+    status.textContent = 'Fullscreen is unavailable in this browser window.';
+    status.hidden = false;
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  fullscreen.textContent = document.fullscreenElement === reader ? 'Exit fullscreen' : 'Fullscreen';
 });
