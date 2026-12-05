@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111312">
+  <title>PrompterDroid</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main id="editor" class="workspace">
+    <header class="masthead">
+      <div class="mark" aria-hidden="true">▤</div>
+      <span>PrompterDroid</span>
+    </header>
+    <h1>Prompt Workspace</h1>
+    <div class="layout">
+      <section class="panel script-panel">
+        <label class="heading" for="script">Your text</label>
+        <textarea id="script" placeholder="Type or paste your text here…"></textarea>
+        <footer class="script-footer">
+          <small id="save-status" role="status">Saved in this browser</small>
+          <div class="file-actions">
+            <button type="button" id="import">Import .txt</button>
+            <input id="text-file" type="file" accept=".txt,text/plain" hidden>
+            <button type="button" id="export" disabled>Export .txt</button>
+            <button type="button" class="clear" id="clear" disabled>Clear saved text</button>
+          </div>
+        </footer>
+      </section>
+      <section class="panel settings">
+        <h2>Playback settings</h2>
+        <div class="setting">
+          <label for="speed">Scroll speed</label>
+          <output id="speed-value" for="speed"></output>
+          <input id="speed" type="range" min="10" max="220" step="5" value="60">
+          <div class="range-labels"><span>Slower</span><span>Faster</span></div>
+        </div>
+        <div class="setting">
+          <label for="delay">Start delay</label>
+          <select id="delay">
+            <option value="0">No delay</option>
+            <option value="1">1 second</option>
+            <option value="2">2 seconds</option>
+            <option value="3" selected>3 seconds</option>
+            <option value="5">5 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+          </select>
+        </div>
+        <button id="start" class="primary" disabled><span aria-hidden="true">▶</span> Start prompting</button>
+      </section>
+    </div>
+    <footer class="credit">Done by Tudroid, Dec 2026</footer>
+  </main>
+  <main id="reader" hidden>
+    <header class="reader-header">
+      <button id="back">← Edit script</button>
+      <span id="playback" role="status"></span>
+      <button id="focus-mode" title="Tap the text or press Esc to show controls">Focus mode</button>
+    </header>
+    <div class="reading-stage">
+      <div id="viewport" tabindex="0" aria-label="Script reading area">
+        <div id="reading-text"></div>
+      </div>
+      <div id="reading-guide" aria-hidden="true" hidden></div>
+    </div>
+    <div id="countdown" hidden aria-hidden="true"></div>
+    <footer class="reader-controls">
+      <button id="toggle" class="primary">Pause</button>
+      <button id="rewind" aria-keyshortcuts="ArrowLeft" title="Shortcut: Left arrow">Back 5 seconds</button>
+      <button id="restart">Restart</button>
+      <details class="display-settings">
+        <summary>Display</summary>
+        <div class="display-panel">
+          <label for="text-size">Text size</label>
+          <select id="text-size">
+            <option value="auto">Auto</option>
+            <option value="small">Small</option>
+            <option value="large">Large</option>
+            <option value="extra-large">Extra large</option>
+          </select>
+          <label for="text-width">Reading width</label>
+          <select id="text-width">
+            <option value="standard">Standard</option>
+            <option value="narrow">Narrow</option>
+            <option value="wide">Wide</option>
+          </select>
+          <label class="check"><input id="show-guide" type="checkbox"> Reading guide</label>
+          <label class="check"><input id="mirror" type="checkbox"> Mirror text</label>
+        </div>
+      </details>
+      <div class="live-speed">
+        <label for="reader-speed">Speed</label>
+        <input id="reader-speed" type="range" min="10" max="220" step="5" value="60">
+        <output id="reader-speed-value" for="reader-speed"></output>
+      </div>
+      <div class="progress-row">
+        <progress id="progress" max="1" value="0" aria-label="Reading progress"></progress>
+        <span id="time-left"></span>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
